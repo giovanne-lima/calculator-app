@@ -19,7 +19,7 @@ const (
 	TokPercent
 	TokLParen
 	TokRParen
-	TokSqrt
+	TokFunc
 	TokEOF
 )
 
@@ -43,8 +43,8 @@ func (t TokenType) String() string {
 		return "("
 	case TokRParen:
 		return ")"
-	case TokSqrt:
-		return "sqrt"
+	case TokFunc:
+		return "function"
 	case TokEOF:
 		return "end of input"
 	default:
@@ -128,8 +128,8 @@ func Tokenize(src string) ([]Token, error) {
 				i++
 			}
 			text := src[start:i]
-			if text == "sqrt" {
-				tokens = append(tokens, Token{TokSqrt, 0, pos, text})
+			if isFuncName(text) {
+				tokens = append(tokens, Token{TokFunc, 0, pos, text})
 			} else {
 				return nil, &SyntaxError{pos, fmt.Sprintf("unknown identifier %q", text)}
 			}
@@ -144,3 +144,13 @@ func Tokenize(src string) ([]Token, error) {
 
 func isDigit(ch byte) bool   { return ch >= '0' && ch <= '9' }
 func isLetter(r rune) bool   { return unicode.IsLetter(r) }
+
+// isFuncName reports whether name is a recognized function identifier.
+// Both Portuguese (sen, tg) and English (sin, tan) forms are accepted.
+func isFuncName(name string) bool {
+	switch name {
+	case "sqrt", "log", "ln", "sen", "sin", "cos", "tg", "tan":
+		return true
+	}
+	return false
+}

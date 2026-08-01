@@ -47,13 +47,18 @@ func TestTokenizeOperators(t *testing.T) {
 	}
 }
 
-func TestTokenizeSqrt(t *testing.T) {
-	toks, err := Tokenize("sqrt")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if toks[0].Type != TokSqrt {
-		t.Fatalf("expected TokSqrt, got %v", toks[0])
+func TestTokenizeFunc(t *testing.T) {
+	for _, name := range []string{"sqrt", "log", "ln", "sen", "sin", "cos", "tg", "tan"} {
+		toks, err := Tokenize(name)
+		if err != nil {
+			t.Fatalf("%q: unexpected error %v", name, err)
+		}
+		if toks[0].Type != TokFunc {
+			t.Fatalf("%q: expected TokFunc, got %v", name, toks[0])
+		}
+		if toks[0].Text != name {
+			t.Fatalf("%q: expected Text %q, got %q", name, name, toks[0].Text)
+		}
 	}
 }
 
@@ -74,7 +79,7 @@ func TestTokenizePositions(t *testing.T) {
 }
 
 func TestTokenizeUnknownIdentifier(t *testing.T) {
-	_, err := Tokenize("sin(1)")
+	_, err := Tokenize("foo(1)")
 	if err == nil {
 		t.Fatal("expected error for unknown identifier")
 	}

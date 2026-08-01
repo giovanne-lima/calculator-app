@@ -83,6 +83,21 @@ clearable via a Clear button. Found and fixed a vitest/jsdom quirk where
 localStorage.setItem is undefined in the test environment (added a MemoryStorage
 polyfill in test-setup.ts).
 
+## 6. Scientific functions (implementation phase)
+
+**Prompt:**
+> Da pra implementar log, sen, cos, tg e ln?
+
+**Outcome:** Generalized the tokenizer's `TokSqrt` into a `TokFunc` token type
+that carries the function name, replacing the hard-coded `SqrtNode` with a
+generic `FuncNode{Name, Arg}` in the AST. The evaluator dispatches by name:
+`sqrt`, `log` (base-10), `ln` (natural), `sen`/`sin`, `cos`, `tg`/`tan`.
+Portuguese names are primary; English aliases (`sin`, `tan`) are accepted for
+keyboard input. Angles are in radians. Domain errors for log/ln (non-positive
+input) and tangent (undefined values). Added tests for all functions and
+their domain errors. Frontend button grid expanded from 6 to 7 rows with the
+new functions.
+
 ---
 
 ## How AI was used

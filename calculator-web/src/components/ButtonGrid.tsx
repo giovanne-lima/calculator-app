@@ -3,7 +3,7 @@ interface ButtonGridProps {
   onDot: () => void;
   onOperator: (op: string) => void;
   onPercent: () => void;
-  onSqrt: () => void;
+  onFunc: (fn: string) => void;
   onOpenParen: () => void;
   onCloseParen: () => void;
   onBackspace: () => void;
@@ -14,6 +14,16 @@ interface ButtonGridProps {
 export function ButtonGrid(props: ButtonGridProps) {
   return (
     <div className="grid">
+      <button className="fn" onClick={() => props.onFunc("sen")}>sen</button>
+      <button className="fn" onClick={() => props.onFunc("cos")}>cos</button>
+      <button className="fn" onClick={() => props.onFunc("tg")}>tg</button>
+      <button className="fn" onClick={() => props.onFunc("log")}>log</button>
+
+      <button className="fn" onClick={() => props.onFunc("ln")}>ln</button>
+      <button className="fn" onClick={() => props.onFunc("sqrt")}>√</button>
+      <button className="op" onClick={() => props.onOperator("^")}>xʸ</button>
+      <button className="op" onClick={props.onPercent}>%</button>
+
       <button className="wide" onClick={props.onClear}>C</button>
       <button className="op" onClick={props.onOpenParen}>(</button>
       <button className="op" onClick={props.onCloseParen}>)</button>
@@ -36,11 +46,7 @@ export function ButtonGrid(props: ButtonGridProps) {
 
       <button onClick={() => props.onDigit("0")}>0</button>
       <button onClick={props.onDot}>.</button>
-      <button className="op" onClick={props.onPercent}>%</button>
       <button className="op" onClick={() => props.onOperator("+")}>+</button>
-
-      <button className="fn" onClick={props.onSqrt}>√</button>
-      <button className="op" onClick={() => props.onOperator("^")}>xʸ</button>
       <button className="accent equal" onClick={props.onSubmit}>=</button>
     </div>
   );

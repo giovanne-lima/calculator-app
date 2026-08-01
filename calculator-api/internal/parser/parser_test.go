@@ -103,14 +103,17 @@ func TestParens(t *testing.T) {
 	}
 }
 
-func TestSqrtFunction(t *testing.T) {
+func TestFuncNode(t *testing.T) {
 	node := mustParse(t, "sqrt(16)")
-	sn, ok := node.(*SqrtNode)
+	fn, ok := node.(*FuncNode)
 	if !ok {
-		t.Fatalf("expected SqrtNode, got %T", node)
+		t.Fatalf("expected FuncNode, got %T", node)
 	}
-	if _, ok := sn.Arg.(*NumberNode); !ok {
-		t.Fatalf("expected NumberNode as sqrt arg, got %v", sn.Arg)
+	if fn.Name != "sqrt" {
+		t.Fatalf("expected name sqrt, got %q", fn.Name)
+	}
+	if _, ok := fn.Arg.(*NumberNode); !ok {
+		t.Fatalf("expected NumberNode as arg, got %v", fn.Arg)
 	}
 }
 
@@ -183,8 +186,8 @@ func TestParseRejectsDeepNesting(t *testing.T) {
 	}
 }
 
-func TestParseRejectsDeepSqrt(t *testing.T) {
-	// Nested sqrt also trips the depth guard.
+func TestParseRejectsDeepFunc(t *testing.T) {
+	// Nested function calls also trip the depth guard.
 	expr := strings.Repeat("sqrt(", 10000) + "1" + strings.Repeat(")", 10000)
 	_, err := Parse(expr)
 	if err == nil {

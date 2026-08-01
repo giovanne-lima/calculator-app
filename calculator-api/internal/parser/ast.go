@@ -29,13 +29,15 @@ type BinaryNode struct {
 	Right Node
 }
 
-// SqrtNode applies the square root function to its argument.
-type SqrtNode struct {
-	Arg Node
+// FuncNode applies a named function (sqrt, log, ln, sen, cos, tg) to its argument.
+// The Name field carries the raw identifier text from the source.
+type FuncNode struct {
+	Name string
+	Arg  Node
 }
 
 func (*NumberNode) nodeMarker()      {}
 func (*UnaryMinusNode) nodeMarker()  {}
 func (*PercentNode) nodeMarker()      {}
 func (*BinaryNode) nodeMarker()       {}
-func (*SqrtNode) nodeMarker()         {}
+func (*FuncNode) nodeMarker()         {}

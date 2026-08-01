@@ -38,15 +38,12 @@ func Evaluate(node parser.Node) (float64, error) {
 		}
 		return v / 100, nil
 
-	case *parser.SqrtNode:
+	case *parser.FuncNode:
 		v, err := Evaluate(n.Arg)
 		if err != nil {
 			return 0, err
 		}
-		if v < 0 {
-			return 0, &DomainError{"square root of a negative number"}
-		}
-		return math.Sqrt(v), nil
+		return evalFunc(n.Name, v)
 
 	case *parser.BinaryNode:
 		return evalBinary(n)
@@ -145,4 +142,43 @@ func evalPower(base, exp float64) (float64, error) {
 		return 0, &DomainError{"no real result"}
 	}
 	return result, nil
+}
+
+// evalFunc dispatches a named unary function. Angles are in radians.
+func evalFunc(name string, v float64) (float64, error) {
+	switch name {
+	case "sqrt":
+		if v < 0 {
+			return 0, &DomainError{"square root of a negative number"}
+		}
+		return math.Sqrt(v), nil
+
+	case "log":
+		if v <= 0 {
+			return 0, &DomainError{"logarithm of a non-positive number"}
+		}
+		return math.Log10(v), nil
+
+	case "ln":
+		if v <= 0 {
+			return 0, &DomainError{"logarithm of a non-positive number"}
+		}
+		return math.Log(v), nil
+
+	case "sen", "sin":
+		return math.Sin(v), nil
+
+	case "cos":
+		return math.Cos(v), nil
+
+	case "tg", "tan":
+		result := math.Tan(v)
+		if math.IsInf(result, 0) || math.IsNaN(result) {
+			return 0, &DomainError{"tangent is undefined at this value"}
+		}
+		return result, nil
+
+	default:
+		return 0, &DomainError{fmt.Sprintf("unknown function %q", name)}
+	}
 }

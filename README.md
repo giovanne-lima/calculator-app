@@ -79,7 +79,7 @@ Returns `200 ok`.
 
 ## Supported operations
 
-`+  −  ×  ÷  ^  sqrt  %`
+`+  −  ×  ÷  ^  sqrt  %  log  ln  sen  cos  tg`
 
 ### Grammar (precedence, loosest → tightest)
 
@@ -89,7 +89,9 @@ term       := factor (('*' | '/') factor)*
 factor     := '-' factor | power        // unary minus, looser than ^
 power      := postfix ('^' factor)?    // right-assoc; allows 2^-3
 postfix    := primary ('%')?
-primary    := NUMBER | '(' expression ')' | 'sqrt' '(' expression ')'
+primary    := NUMBER | '(' expression ')' | FUNC '(' expression ')'
+             FUNC = sqrt | log | ln | sen | cos | tg
+             (sin/tan accepted as aliases for sen/tg)
 ```
 
 ## Testing
@@ -118,9 +120,9 @@ and open `calculator-api/coverage.html` (backend) or
 | `internal/formatter` | 100% |
 | `internal/parser` | 93.5% |
 | `internal/handler` | 91.4% |
-| `internal/evaluator` | 86.3% |
-| `internal/tokenizer` | 74.6% |
-| **Total** | **84.7%** |
+| `internal/evaluator` | 86.4% |
+| `internal/tokenizer` | 75.8% |
+| **Total** | **84.8%** |
 
 **Frontend** (Vitest):
 
@@ -173,6 +175,19 @@ relative; all other contexts use the pure fraction `operand/100`.
   is a domain error. This is correct rather than a heuristic: rational
   exponents like 1/3 recover exactly within float64 precision, while
   irrationals are rejected at a bounded denominator.
+
+### Scientific functions
+- `sqrt(x)` — square root. Domain error if `x < 0`.
+- `log(x)` — base-10 logarithm. Domain error if `x ≤ 0`.
+- `ln(x)` — natural logarithm. Domain error if `x ≤ 0`.
+- `sen(x)` / `sin(x)` — sine (radians).
+- `cos(x)` — cosine (radians).
+- `tg(x)` / `tan(x)` — tangent (radians). Domain error when undefined
+  (e.g. `tg(π/2)`).
+
+Portuguese names (`sen`, `tg`) are the primary forms; English aliases
+(`sin`, `tan`) are accepted for keyboard input. Angles are in radians
+(math convention).
 
 ### float64 with display-time formatting
 The evaluator runs in float64. To strip noise like `0.1 + 0.2 =

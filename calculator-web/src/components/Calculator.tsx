@@ -117,7 +117,7 @@ export function Calculator() {
         onDot={() => applyTransform((s) => T.insertNumberChar(s, "."))}
         onOperator={(op) => applyTransform((s) => T.insertText(s, op))}
         onPercent={() => applyTransform((s) => T.insertText(s, "%"))}
-        onSqrt={() => applyTransform((s) => T.insertFunction(s, "sqrt"))}
+        onFunc={(fn) => applyTransform((s) => T.insertFunction(s, fn))}
         onOpenParen={() => applyTransform((s) => T.insertOpenParen(s))}
         onCloseParen={() => applyTransform((s) => T.closeParen(s))}
         onBackspace={() => applyTransform((s) => T.backspace(s))}

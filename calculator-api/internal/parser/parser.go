@@ -19,7 +19,8 @@ const maxDepth = 100
 //	factor     := '-' factor | power       // unary minus, looser than ^
 //	power      := postfix ('^' factor)?    // right-assoc; recurses for 2^-3
 //	postfix    := primary ('%')?
-//	primary    := NUMBER | '(' expression ')' | 'sqrt' '(' expression ')'
+//	primary    := NUMBER | '(' expression ')' | FUNC '(' expression ')'
+//	             FUNC = sqrt | log | ln | sen | sin | cos | tg | tan
 type Parser struct {
 	toks  []tokenizer.Token
 	pos   int
@@ -161,10 +162,10 @@ func (p *Parser) parsePrimary() (Node, error) {
 		p.advance()
 		return inner, nil
 
-	case tokenizer.TokSqrt:
+	case tokenizer.TokFunc:
 		p.advance()
 		if p.peek().Type != tokenizer.TokLParen {
-			return nil, &tokenizer.SyntaxError{p.peek().Pos, "expected '(' after sqrt"}
+			return nil, &tokenizer.SyntaxError{p.peek().Pos, fmt.Sprintf("expected '(' after %s", t.Text)}
 		}
 		p.advance()
 		if err := p.enterDepth(t.Pos); err != nil {
@@ -176,10 +177,10 @@ func (p *Parser) parsePrimary() (Node, error) {
 			return nil, err
 		}
 		if p.peek().Type != tokenizer.TokRParen {
-			return nil, &tokenizer.SyntaxError{p.peek().Pos, "expected ')' after sqrt argument"}
+			return nil, &tokenizer.SyntaxError{p.peek().Pos, fmt.Sprintf("expected ')' after %s argument", t.Text)}
 		}
 		p.advance()
-		return &SqrtNode{Arg: arg}, nil
+		return &FuncNode{Name: t.Text, Arg: arg}, nil
 
 	default:
 		return nil, &tokenizer.SyntaxError{t.Pos, fmt.Sprintf("unexpected token %q", t.Text)}

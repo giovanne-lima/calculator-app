@@ -104,6 +104,44 @@ func TestSqrt(t *testing.T) {
 	}
 }
 
+func TestTrigFuncs(t *testing.T) {
+	cases := map[string]float64{
+		"sen(0)":      0,
+		"cos(0)":      1,
+		"tg(0)":       0,
+		"sen(1)":      0.8414709848078965,
+		"cos(1)":      0.5403023058681398,
+		"tg(1)":       1.5574077246549023,
+		"sin(0)":      0, // English alias
+		"tan(0)":       0, // English alias
+		"sen(3.141592653589793)": 0, // sin(pi) ~ 0
+	}
+	for src, want := range cases {
+		got := mustEval(t, src)
+		if !approxEqual(got, want, 1e-9) {
+			t.Errorf("%q = %v, want %v", src, got, want)
+		}
+	}
+}
+
+func TestLogFuncs(t *testing.T) {
+	cases := map[string]float64{
+		"log(10)":   1,
+		"log(100)":  2,
+		"log(1)":    0,
+		"log(1000)": 3,
+		"ln(1)":     0,
+		"ln(2.718281828459045)": 1, // ln(e)
+		"ln(10)":    2.302585092994046,
+	}
+	for src, want := range cases {
+		got := mustEval(t, src)
+		if !approxEqual(got, want, 1e-9) {
+			t.Errorf("%q = %v, want %v", src, got, want)
+		}
+	}
+}
+
 func TestSignAwarePower(t *testing.T) {
 	// Results are float64; math.Pow introduces tiny noise for rational roots,
 	// which the formatter strips at display time. Compare with tolerance here.
@@ -126,7 +164,11 @@ func TestDomainErrors(t *testing.T) {
 		wantMsg string
 	}{
 		{"1 / 0", "division by zero"},
-		{"sqrt(-1)", "square root of a negative number"},
+		{"sqrt(-1)", "square root"},
+		{"log(-1)", "logarithm"},
+		{"log(0)", "logarithm"},
+		{"ln(-5)", "logarithm"},
+		{"ln(0)", "logarithm"},
 		{"0^0", "0^0 is undefined"},
 		{"0^-1", "division by zero"},
 		{"(-2)^0.5", "even root"},

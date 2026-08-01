@@ -91,9 +91,10 @@ polyfill in test-setup.ts).
 **Outcome:** Generalized the tokenizer's `TokSqrt` into a `TokFunc` token type
 that carries the function name, replacing the hard-coded `SqrtNode` with a
 generic `FuncNode{Name, Arg}` in the AST. The evaluator dispatches by name:
-`sqrt`, `log` (base-10), `ln` (natural), `sen`/`sin`, `cos`, `tg`/`tan`.
-Portuguese names are primary; English aliases (`sin`, `tan`) are accepted for
-keyboard input. Angles are in radians. Domain errors for log/ln (non-positive
+`sqrt`, `log` (base-10), `ln` (natural), `sin`/`sen`, `cos`, `tan`/`tg`.
+English names are the primary button labels; Portuguese aliases (`sen`,
+`tg`) are accepted for keyboard input. Angles are in **degrees** (calculator
+convention — `sin(30)` = 0.5). Domain errors for log/ln (non-positive
 input) and tangent (undefined values). Added tests for all functions and
 their domain errors. Frontend button grid expanded from 6 to 7 rows with the
 new functions.

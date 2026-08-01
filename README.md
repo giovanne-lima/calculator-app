@@ -79,7 +79,7 @@ Returns `200 ok`.
 
 ## Supported operations
 
-`+  −  ×  ÷  ^  sqrt  %  log  ln  sen  cos  tg`
+`+  −  ×  ÷  ^  sqrt  %  log  ln  sin  cos  tan`
 
 ### Grammar (precedence, loosest → tightest)
 
@@ -90,8 +90,8 @@ factor     := '-' factor | power        // unary minus, looser than ^
 power      := postfix ('^' factor)?    // right-assoc; allows 2^-3
 postfix    := primary ('%')?
 primary    := NUMBER | '(' expression ')' | FUNC '(' expression ')'
-             FUNC = sqrt | log | ln | sen | cos | tg
-             (sin/tan accepted as aliases for sen/tg)
+             FUNC = sqrt | log | ln | sin | cos | tan
+             (sen/tg accepted as Portuguese aliases)
 ```
 
 ## Testing
@@ -180,14 +180,12 @@ relative; all other contexts use the pure fraction `operand/100`.
 - `sqrt(x)` — square root. Domain error if `x < 0`.
 - `log(x)` — base-10 logarithm. Domain error if `x ≤ 0`.
 - `ln(x)` — natural logarithm. Domain error if `x ≤ 0`.
-- `sen(x)` / `sin(x)` — sine (radians).
-- `cos(x)` — cosine (radians).
-- `tg(x)` / `tan(x)` — tangent (radians). Domain error when undefined
-  (e.g. `tg(π/2)`).
+- `sin(x)` / `sen(x)` — sine (degrees).
+- `cos(x)` — cosine (degrees).
+- `tan(x)` / `tg(x)` — tangent (degrees). Domain error when undefined
+  (e.g. `tan(90)`).
 
-Portuguese names (`sen`, `tg`) are the primary forms; English aliases
-(`sin`, `tan`) are accepted for keyboard input. Angles are in radians
-(math convention).
+Angles are in **degrees** (calculator convention — `sin(30)` = 0.5).
 
 ### float64 with display-time formatting
 The evaluator runs in float64. To strip noise like `0.1 + 0.2 =

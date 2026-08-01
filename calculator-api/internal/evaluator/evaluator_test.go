@@ -106,15 +106,15 @@ func TestSqrt(t *testing.T) {
 
 func TestTrigFuncs(t *testing.T) {
 	cases := map[string]float64{
-		"sen(0)":      0,
-		"cos(0)":      1,
-		"tg(0)":       0,
-		"sen(1)":      0.8414709848078965,
-		"cos(1)":      0.5403023058681398,
-		"tg(1)":       1.5574077246549023,
-		"sin(0)":      0, // English alias
-		"tan(0)":       0, // English alias
-		"sen(3.141592653589793)": 0, // sin(pi) ~ 0
+		"sin(0)":   0,
+		"cos(0)":   1,
+		"tan(0)":    0,
+		"sin(30)":  0.5, // 30° = π/6
+		"cos(60)":  0.5, // 60° = π/3
+		"tan(45)":  1,   // 45° = π/4
+		"sin(90)":  1,   // 90° = π/2
+		"cos(180)": -1,  // 180° = π
+		"sen(30)":  0.5, // Portuguese alias, same result
 	}
 	for src, want := range cases {
 		got := mustEval(t, src)

@@ -14,9 +14,9 @@ interface ButtonGridProps {
 export function ButtonGrid(props: ButtonGridProps) {
   return (
     <div className="grid">
-      <button className="fn" onClick={() => props.onFunc("sen")}>sen</button>
+      <button className="fn" onClick={() => props.onFunc("sin")}>sin</button>
       <button className="fn" onClick={() => props.onFunc("cos")}>cos</button>
-      <button className="fn" onClick={() => props.onFunc("tg")}>tg</button>
+      <button className="fn" onClick={() => props.onFunc("tan")}>tan</button>
       <button className="fn" onClick={() => props.onFunc("log")}>log</button>
 
       <button className="fn" onClick={() => props.onFunc("ln")}>ln</button>

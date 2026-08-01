@@ -166,14 +166,18 @@ func evalFunc(name string, v float64) (float64, error) {
 		return math.Log(v), nil
 
 	case "sen", "sin":
-		return math.Sin(v), nil
+		return math.Sin(v * math.Pi / 180), nil
 
 	case "cos":
-		return math.Cos(v), nil
+		return math.Cos(v * math.Pi / 180), nil
 
 	case "tg", "tan":
-		result := math.Tan(v)
-		if math.IsInf(result, 0) || math.IsNaN(result) {
+		result := math.Tan(v * math.Pi / 180)
+		// tan(90°), tan(270°), etc. are mathematically undefined. Due to
+		// float64 imprecision, 90*π/180 is not exactly π/2, so math.Tan
+		// returns a huge finite number instead of +Inf. Treat any result
+		// beyond 1e15 as undefined (legitimate tan values are well under 1e7).
+		if math.Abs(result) > 1e15 || math.IsInf(result, 0) || math.IsNaN(result) {
 			return 0, &DomainError{"tangent is undefined at this value"}
 		}
 		return result, nil

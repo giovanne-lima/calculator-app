@@ -105,6 +105,35 @@ make cover       # generate coverage reports
 - **Frontend:** the button-transform logic and API client are unit-tested
   with Vitest (`@vitest/coverage-v8`).
 
+### Coverage
+
+Generated coverage reports are build artifacts (gitignored); run `make cover`
+and open `calculator-api/coverage.html` (backend) or
+`calculator-web/coverage/index.html` (frontend).
+
+**Backend** (Go, `go test -cover`):
+
+| Package | Coverage |
+|---|---|
+| `internal/formatter` | 100% |
+| `internal/parser` | 93.5% |
+| `internal/handler` | 91.4% |
+| `internal/evaluator` | 86.3% |
+| `internal/tokenizer` | 74.6% |
+| **Total** | **84.7%** |
+
+**Frontend** (Vitest):
+
+| File | Statements |
+|---|---|
+| `src/lib/api.ts` | 100% |
+| `src/lib/transforms.ts` | 100% |
+
+Pure-logic libraries (`api.ts`, `transforms.ts`) are fully covered. React
+components are intentionally not unit-tested — they are thin rendering over
+the tested transform/API logic, and DOM-rendering tests add maintenance cost
+without meaningful signal.
+
 ## Design decisions
 
 ### Single expression endpoint (not per-operation endpoints)
@@ -168,3 +197,22 @@ auto-close `sqrt()`, `)` no-op when unbalanced). Keyboard input passes
 through raw; the backend's discriminated error contract catches anything
 invalid. This keeps the parser the single source of truth and avoids fighting
 the browser's native `<input>` cursor handling.
+
+### Assumptions
+- **Scope is a calculator, not a CAS.** Expressions are evaluated once on
+  submit (no live preview), results are display strings, and the evaluator
+  runs in float64. Correctness for irrational results (e.g. `sqrt(2)`) is
+  display-precision, not symbolic exactness.
+- **`%` is a calculator percentage**, not a modulo operator. Its
+  context-sensitive semantics match physical calculators and finance use
+  cases (discounts, markups), which is the realistic use case for this app.
+- **No persistence.** Each request is stateless; there is no history or
+  memory-of-previous-result feature.
+- **Single-user, low-traffic.** The server is hardened against the obvious
+  DoS vectors (deep nesting, oversized bodies, slow clients) but is not built
+  for horizontal scale or auth.
+
+## AI tooling
+
+This project was built with AI assistance (Claude via the pi coding agent).
+The prompts used and how AI was applied are documented in [PROMPTS.md](PROMPTS.md).

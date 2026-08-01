@@ -47,7 +47,7 @@ export function ButtonGrid(props: ButtonGridProps) {
       <button onClick={() => props.onDigit("0")}>0</button>
       <button onClick={props.onDot}>.</button>
       <button className="op" onClick={() => props.onOperator("+")}>+</button>
-      <button className="accent equal" onClick={props.onSubmit}>=</button>
+      <button className="accent" onClick={props.onSubmit}>=</button>
     </div>
   );
 }

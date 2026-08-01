@@ -1,0 +1,160 @@
+:root {
+  --bg: #1a1a2e;
+  --panel: #16213e;
+  --display-bg: #0f1729;
+  --key: #2a2d4a;
+  --key-hover: #3a3f63;
+  --accent: #4f8cff;
+  --accent-hover: #6ba0ff;
+  --text: #e8e8f0;
+  --muted: #8b8ba7;
+  --error: #ff6b6b;
+  --result: #51d88a;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+}
+
+.app {
+  width: 100%;
+  max-width: 380px;
+}
+
+.app-title {
+  text-align: center;
+  font-weight: 600;
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 1.1rem;
+  letter-spacing: 0.05em;
+}
+
+.calculator {
+  background: var(--panel);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+
+.display {
+  background: var(--display-bg);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 14px;
+  min-height: 96px;
+}
+
+.expression-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-size: 1.5rem;
+  font-family: "SF Mono", "Fira Code", monospace;
+  text-align: right;
+  outline: none;
+  padding: 0;
+}
+
+.expression-input::placeholder {
+  color: var(--muted);
+  opacity: 0.5;
+}
+
+.result-line {
+  color: var(--result);
+  font-size: 1.3rem;
+  font-family: "SF Mono", "Fira Code", monospace;
+  text-align: right;
+  margin-top: 8px;
+  min-height: 1.3rem;
+}
+
+.error-line {
+  color: var(--error);
+  font-size: 0.85rem;
+  text-align: right;
+  margin-top: 8px;
+  word-break: break-word;
+}
+
+.error-type {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.error-position {
+  color: var(--muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.grid button {
+  background: var(--key);
+  color: var(--text);
+  border: none;
+  border-radius: 10px;
+  padding: 16px 0;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: background 0.12s ease;
+  font-family: inherit;
+}
+
+.grid button:hover {
+  background: var(--key-hover);
+}
+
+.grid button:active {
+  transform: scale(0.97);
+}
+
+.grid button.op {
+  color: var(--accent);
+}
+
+.grid button.accent {
+  background: var(--accent);
+  color: #fff;
+}
+
+.grid button.accent:hover {
+  background: var(--accent-hover);
+}
+
+.grid button.fn {
+  color: var(--result);
+  font-size: 1.05rem;
+}
+
+.grid button.equal {
+  grid-column: span 2;
+}
+
+.grid button.wide {
+  font-size: 0.95rem;
+}
+
+@media (max-width: 380px) {
+  .grid button {
+    padding: 14px 0;
+    font-size: 1.05rem;
+  }
+}

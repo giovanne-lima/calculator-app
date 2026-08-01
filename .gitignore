@@ -1,0 +1,8 @@
+# build artifacts
+calculator-web/dist/
+calculator-web/node_modules/
+calculator-web/coverage/
+calculator-api/coverage.out
+calculator-api/coverage.html
+*.exe
+.DS_Store

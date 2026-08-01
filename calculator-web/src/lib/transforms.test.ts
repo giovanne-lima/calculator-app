@@ -120,6 +120,24 @@ describe("backspace", () => {
   it("deletes a selection", () => {
     expect(backspace(st("hello", 1, 4))).toEqual(st("ho", 1, 1));
   });
+
+  it("deletes an empty function call in one keystroke: sin(|) -> empty", () => {
+    // insertFunction places cursor between the parens: "sin(|)"
+    expect(backspace(st("sin()", 4, 4))).toEqual(st("", 0, 0));
+  });
+
+  it("deletes an empty sqrt call: sqrt(|) -> empty", () => {
+    expect(backspace(st("sqrt()", 5, 5))).toEqual(st("", 0, 0));
+  });
+
+  it("deletes a function call leaving the operator: 5*sin(|) -> 5*", () => {
+    expect(backspace(st("5*sin()", 6, 6))).toEqual(st("5*", 2, 2));
+  });
+
+  it("does not collapse when the function has content: sin(5|) -> sin(|)", () => {
+    // After deleting the 5, cursor lands at sin(|); next backspace collapses.
+    expect(backspace(st("sin(5)", 5, 5))).toEqual(st("sin()", 4, 4));
+  });
 });
 
 describe("countUnmatchedParens", () => {

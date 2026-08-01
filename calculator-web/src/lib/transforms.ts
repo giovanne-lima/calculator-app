@@ -87,11 +87,29 @@ export function closeParen(state: CursorState): CursorState {
   return insertText(state, ")");
 }
 
+// Recognized function names — must match the backend tokenizer's isFuncName.
+const FUNC_NAMES = ["sqrt", "log", "ln", "sin", "cos", "tan", "sen", "tg"];
+
 export function backspace(state: CursorState): CursorState {
   if (state.start !== state.end) {
     return insertText(state, "");
   }
   if (state.start === 0) return state;
+
+  // Smart delete: inside an empty function call like "sin(|)", remove the
+  // entire function name + parentheses in one keystroke instead of leaving
+  // a dangling ")".
+  if (state.value[state.start - 1] === "(" && state.value[state.start] === ")") {
+    const before = state.value.slice(0, state.start);
+    for (const fn of FUNC_NAMES) {
+      if (before.endsWith(fn + "(")) {
+        const cutStart = state.start - fn.length - 1;
+        const value = state.value.slice(0, cutStart) + state.value.slice(state.start + 1);
+        return { value, start: cutStart, end: cutStart };
+      }
+    }
+  }
+
   const value = state.value.slice(0, state.start - 1) + state.value.slice(state.start);
   const cursor = state.start - 1;
   return { value, start: cursor, end: cursor };

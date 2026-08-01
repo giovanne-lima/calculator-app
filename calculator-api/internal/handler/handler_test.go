@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
@@ -113,5 +114,52 @@ func TestCalculateSignAwarePower(t *testing.T) {
 	}
 	if *resp.Result != "-2" {
 		t.Errorf("expected \"-2\", got %q", *resp.Result)
+	}
+}
+
+func TestCalculateRejectsOversizedBody(t *testing.T) {
+	// A body far exceeding maxExpressionBytes is rejected (400), not a crash.
+	huge := strings.Repeat("x", 1<<20)
+	rec := doCalculate(t, `{"expression":"`+huge+`"}`)
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 for oversized body, got %d", rec.Code)
+	}
+}
+
+func TestRecoverCatchesPanic(t *testing.T) {
+	boom := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		panic("boom")
+	})
+	req := httptest.NewRequest(http.MethodPost, "/api/calculate", nil)
+	rec := httptest.NewRecorder()
+	Recover(boom).ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusInternalServerError {
+		t.Fatalf("expected 500, got %d", rec.Code)
+	}
+	resp := decode(t, rec)
+	if resp.OK {
+		t.Fatal("expected ok=false")
+	}
+	if resp.Error.Type != "internal" {
+		t.Errorf("expected type internal, got %q", resp.Error.Type)
+	}
+}
+
+func TestRecoverPassesThrough(t *testing.T) {
+	called := false
+	ok := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		called = true
+		w.WriteHeader(http.StatusOK)
+	})
+	req := httptest.NewRequest(http.MethodPost, "/api/calculate", nil)
+	rec := httptest.NewRecorder()
+	Recover(ok).ServeHTTP(rec, req)
+
+	if !called {
+		t.Fatal("handler was not called")
+	}
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d", rec.Code)
 	}
 }

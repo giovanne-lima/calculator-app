@@ -1,6 +1,7 @@
 package parser
 
 import (
+	"strings"
 	"testing"
 
 	"calculator-api/internal/tokenizer"
@@ -158,5 +159,35 @@ func TestSyntaxErrorEmpty(t *testing.T) {
 	_, err := Parse("")
 	if err == nil {
 		t.Fatal("expected syntax error for empty expression")
+	}
+}
+
+func TestParseRejectsDeepNesting(t *testing.T) {
+	// Well under the limit parses fine.
+	if _, err := Parse(strings.Repeat("(", 50) + "1" + strings.Repeat(")", 50)); err != nil {
+		t.Fatalf("50 levels should parse, got: %v", err)
+	}
+
+	// Far over the limit is rejected as a syntax error, without recursing.
+	expr := strings.Repeat("(", 10000) + "1" + strings.Repeat(")", 10000)
+	_, err := Parse(expr)
+	if err == nil {
+		t.Fatal("expected syntax error for deeply nested expression")
+	}
+	se, ok := err.(*tokenizer.SyntaxError)
+	if !ok {
+		t.Fatalf("expected *SyntaxError, got %T", err)
+	}
+	if !strings.Contains(se.Message, "depth") {
+		t.Errorf("expected depth-related message, got %q", se.Message)
+	}
+}
+
+func TestParseRejectsDeepSqrt(t *testing.T) {
+	// Nested sqrt also trips the depth guard.
+	expr := strings.Repeat("sqrt(", 10000) + "1" + strings.Repeat(")", 10000)
+	_, err := Parse(expr)
+	if err == nil {
+		t.Fatal("expected syntax error for deeply nested sqrt")
 	}
 }

@@ -6,6 +6,12 @@ import (
 	"calculator-api/internal/tokenizer"
 )
 
+// maxDepth bounds expression nesting to prevent stack exhaustion from
+// pathological input (e.g. hundreds of thousands of '('). A legitimate
+// calculator expression has fewer than ~20 levels; 100 is ample headroom
+// while staying far below any goroutine-stack risk.
+const maxDepth = 100
+
 // Parser is a recursive-descent parser implementing the grammar:
 //
 //	expression := term (('+' | '-') term)*
@@ -15,8 +21,9 @@ import (
 //	postfix    := primary ('%')?
 //	primary    := NUMBER | '(' expression ')' | 'sqrt' '(' expression ')'
 type Parser struct {
-	toks []tokenizer.Token
-	pos  int
+	toks  []tokenizer.Token
+	pos   int
+	depth int
 }
 
 // Parse tokenizes and parses src into an AST.
@@ -35,6 +42,16 @@ func Parse(src string) (Node, error) {
 		return nil, &tokenizer.SyntaxError{t.Pos, fmt.Sprintf("unexpected token %q", t.Text)}
 	}
 	return node, nil
+}
+
+// enterDepth bumps the nesting counter and rejects input that nests deeper
+// than maxDepth, turning a would-be stack overflow into a syntax error.
+func (p *Parser) enterDepth(pos int) error {
+	p.depth++
+	if p.depth > maxDepth {
+		return &tokenizer.SyntaxError{pos, "expression nesting exceeds maximum depth"}
+	}
+	return nil
 }
 
 func (p *Parser) peek() tokenizer.Token { return p.toks[p.pos] }
@@ -130,7 +147,11 @@ func (p *Parser) parsePrimary() (Node, error) {
 
 	case tokenizer.TokLParen:
 		p.advance()
+		if err := p.enterDepth(t.Pos); err != nil {
+			return nil, err
+		}
 		inner, err := p.parseExpression()
+		p.depth--
 		if err != nil {
 			return nil, err
 		}
@@ -146,7 +167,11 @@ func (p *Parser) parsePrimary() (Node, error) {
 			return nil, &tokenizer.SyntaxError{p.peek().Pos, "expected '(' after sqrt"}
 		}
 		p.advance()
+		if err := p.enterDepth(t.Pos); err != nil {
+			return nil, err
+		}
 		arg, err := p.parseExpression()
+		p.depth--
 		if err != nil {
 			return nil, err
 		}

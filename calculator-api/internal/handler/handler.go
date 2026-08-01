@@ -2,6 +2,7 @@ package handler
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 
 	"calculator-api/internal/evaluator"
@@ -9,6 +10,11 @@ import (
 	"calculator-api/internal/parser"
 	"calculator-api/internal/tokenizer"
 )
+
+// maxExpressionBytes caps the request body. A calculator expression has no
+// business being larger than a few KB; 64KB is a generous ceiling that still
+// rejects multi-megabyte payloads designed to exhaust memory.
+const maxExpressionBytes = 1 << 16 // 64 KiB
 
 // CalculateRequest is the JSON body for POST /api/calculate.
 type CalculateRequest struct {
@@ -33,6 +39,9 @@ type CalculateResponse struct {
 // Calculate handles POST /api/calculate.
 func Calculate(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
+
+	// Bound the request body before decoding to prevent memory exhaustion.
+	r.Body = http.MaxBytesReader(w, r.Body, maxExpressionBytes)
 
 	var req CalculateRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -75,4 +84,25 @@ func writeError(w http.ResponseWriter, status int, typ, msg string, pos *int) {
 		OK:    false,
 		Error: &ErrorBody{Type: typ, Message: msg, Position: pos},
 	})
+}
+
+// Recover is middleware that turns any panic in the wrapped handler into a
+// 500 response, so a single bad request can never kill the server process.
+// The parser's depth guard makes the known stack-exhaustion case a 400; this
+// is defense-in-depth for any unexpected panic.
+func Recover(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		defer func() {
+			if rec := recover(); rec != nil {
+				log.Printf("panic in handler: %v", rec)
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusInternalServerError)
+				_ = json.NewEncoder(w).Encode(CalculateResponse{
+					OK:    false,
+					Error: &ErrorBody{Type: "internal", Message: "internal server error"},
+				})
+			}
+		}()
+		next(w, r)
+	}
 }

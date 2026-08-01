@@ -223,8 +223,7 @@ body {
 }
 
 .history-list {
-  max-height: 240px;
-  min-height: 48px;
+  height: 180px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;

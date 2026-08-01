@@ -206,8 +206,10 @@ the browser's native `<input>` cursor handling.
 - **`%` is a calculator percentage**, not a modulo operator. Its
   context-sensitive semantics match physical calculators and finance use
   cases (discounts, markups), which is the realistic use case for this app.
-- **No persistence.** Each request is stateless; there is no history or
-  memory-of-previous-result feature.
+- **No backend persistence.** Each request is stateless. Calculation history
+  is stored client-side in the browser's localStorage (survives reloads, capped
+  at 50 entries, clearable via the UI). The backend remains a single
+  stateless endpoint.
 - **Single-user, low-traffic.** The server is hardened against the obvious
   DoS vectors (deep nesting, oversized bodies, slow clients) but is not built
   for horizontal scale or auth.

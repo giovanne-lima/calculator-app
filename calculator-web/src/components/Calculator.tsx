@@ -1,8 +1,17 @@
 import { useRef, useState, useEffect } from "react";
 import { Display } from "./Display";
 import { ButtonGrid } from "./ButtonGrid";
+import { History } from "./History";
 import * as T from "../lib/transforms";
 import { calculate } from "../lib/api";
+import {
+  loadHistory,
+  saveHistory,
+  clearHistoryStorage,
+  addEntry,
+  createEntry,
+} from "../lib/history";
+import type { HistoryEntry } from "../lib/history";
 import type { CalculateResponse } from "../lib/types";
 
 interface DisplayError {
@@ -16,6 +25,7 @@ export function Calculator() {
   const [result, setResult] = useState<string | null>(null);
   const [error, setError] = useState<DisplayError | null>(null);
   const [loading, setLoading] = useState(false);
+  const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory());
   const inputRef = useRef<HTMLInputElement>(null);
   const pendingCursor = useRef<{ start: number; end: number } | null>(null);
 
@@ -56,10 +66,32 @@ export function Calculator() {
     const resp: CalculateResponse = await calculate(expression);
     if (resp.ok) {
       setResult(resp.result);
+      const entry = createEntry(expression, resp.result);
+      setHistory((prev) => {
+        const next = addEntry(prev, entry);
+        saveHistory(next);
+        return next;
+      });
     } else {
       setError(resp.error);
     }
     setLoading(false);
+  }
+
+  function handleSelectHistory(entry: HistoryEntry) {
+    setExpression(entry.expression);
+    setResult(null);
+    setError(null);
+    // Place the cursor at the end of the restored expression.
+    pendingCursor.current = {
+      start: entry.expression.length,
+      end: entry.expression.length,
+    };
+  }
+
+  function handleClearHistory() {
+    setHistory([]);
+    clearHistoryStorage();
   }
 
   function handleClear() {
@@ -91,6 +123,11 @@ export function Calculator() {
         onBackspace={() => applyTransform((s) => T.backspace(s))}
         onClear={handleClear}
         onSubmit={handleSubmit}
+      />
+      <History
+        entries={history}
+        onSelect={handleSelectHistory}
+        onClear={handleClearHistory}
       />
     </div>
   );

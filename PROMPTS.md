@@ -67,6 +67,22 @@ recovery middleware, and HTTP server timeouts. Verified the 500K-paren attack
 now returns 400 in 16ms with the server staying alive. Added tests for each
 layer.
 
+## 5. Calculation history (implementation phase)
+
+**Prompt:**
+> Lets create a calculation history so people can see what they have
+> calculated and also click and get back to that calculation
+
+**Outcome:** Added a client-side history feature (localStorage, no backend
+changes — keeps the backend's stateless architecture intact). New files:
+`history.ts` (pure logic + storage), `History.tsx` (UI), `history.test.ts`
+(10 tests). Only successful calculations are stored; entries are capped at 50,
+most-recent-first. Clicking a history entry restores the expression into the
+input with the cursor at the end. History survives page reloads and is
+clearable via a Clear button. Found and fixed a vitest/jsdom quirk where
+localStorage.setItem is undefined in the test environment (added a MemoryStorage
+polyfill in test-setup.ts).
+
 ---
 
 ## How AI was used

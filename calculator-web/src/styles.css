@@ -21,7 +21,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -126,6 +126,11 @@ body {
   transform: scale(0.97);
 }
 
+/* Prevent double-tap-to-zoom on rapid button presses (mobile UX). */
+.grid button {
+  touch-action: manipulation;
+}
+
 .grid button.op {
   color: var(--accent);
 }
@@ -152,7 +157,7 @@ body {
   font-size: 0.95rem;
 }
 
-@media (max-width: 380px) {
+@media (max-width: 480px) {
   .grid button {
     padding: 14px 0;
     font-size: 1.05rem;

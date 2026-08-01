@@ -1,4 +1,17 @@
 import type { RefObject } from "react";
+import type { ErrorType } from "../lib/types";
+
+// Friendlier labels for each error category than the raw type string.
+const ERROR_LABELS: Record<ErrorType, string> = {
+  syntax: "Syntax error",
+  domain: "Math error",
+  internal: "Server error",
+  network: "Connection error",
+};
+
+function errorLabel(type: string): string {
+  return ERROR_LABELS[type as ErrorType] ?? `${type} error`;
+}
 
 interface DisplayProps {
   expression: string;
@@ -40,7 +53,7 @@ export function Display({
       />
       {error && (
         <div className="error-line">
-          <span className="error-type">{error.type} error</span>: {error.message}
+          <span className="error-type">{errorLabel(error.type)}</span>: {error.message}
           {error.position !== undefined && (
             <span className="error-position"> (at position {error.position})</span>
           )}

@@ -59,4 +59,32 @@ describe("calculate", () => {
       }),
     );
   });
+
+  it("returns a network error when fetch rejects (server down)", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("fetch failed")));
+    const resp = await calculate("2+3");
+    expect(resp.ok).toBe(false);
+    if (!resp.ok) {
+      expect(resp.error.type).toBe("network");
+      expect(resp.error.message).toMatch(/unable to reach/i);
+    }
+  });
+
+  it("returns a network error when the response is not JSON (e.g. proxy 502)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        status: 502,
+        json: async () => {
+          throw new SyntaxError("Unexpected token < in JSON");
+        },
+      }),
+    );
+    const resp = await calculate("2+3");
+    expect(resp.ok).toBe(false);
+    if (!resp.ok) {
+      expect(resp.error.type).toBe("network");
+      expect(resp.error.message).toMatch(/HTTP 502/);
+    }
+  });
 });

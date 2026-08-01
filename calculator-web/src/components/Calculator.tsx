@@ -51,18 +51,15 @@ export function Calculator() {
     setLoading(true);
     setError(null);
     setResult(null);
-    try {
-      const resp: CalculateResponse = await calculate(expression);
-      if (resp.ok) {
-        setResult(resp.result);
-      } else {
-        setError(resp.error);
-      }
-    } catch {
-      setError({ type: "domain", message: "unable to reach the server" });
-    } finally {
-      setLoading(false);
+
+    // calculate() never throws — every failure is a typed response.
+    const resp: CalculateResponse = await calculate(expression);
+    if (resp.ok) {
+      setResult(resp.result);
+    } else {
+      setError(resp.error);
     }
+    setLoading(false);
   }
 
   function handleClear() {

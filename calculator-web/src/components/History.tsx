@@ -14,30 +14,34 @@ function formatTime(ts: number): string {
 }
 
 export function History({ entries, onSelect, onClear }: HistoryProps) {
-  if (entries.length === 0) return null;
-
   return (
     <div className="history">
       <div className="history-header">
         <span className="history-title">History</span>
-        <button className="history-clear" onClick={onClear}>
-          Clear
-        </button>
+        {entries.length > 0 && (
+          <button className="history-clear" onClick={onClear}>
+            Clear
+          </button>
+        )}
       </div>
       <div className="history-list">
-        {entries.map((entry) => (
-          <button
-            key={entry.id}
-            className="history-item"
-            onClick={() => onSelect(entry)}
-          >
-            <div className="history-item-main">
-              <span className="history-expr">{entry.expression}</span>
-              <span className="history-result">= {entry.result}</span>
-            </div>
-            <span className="history-time">{formatTime(entry.timestamp)}</span>
-          </button>
-        ))}
+        {entries.length === 0 ? (
+          <div className="history-empty">No calculations yet</div>
+        ) : (
+          entries.map((entry) => (
+            <button
+              key={entry.id}
+              className="history-item"
+              onClick={() => onSelect(entry)}
+            >
+              <div className="history-item-main">
+                <span className="history-expr">{entry.expression}</span>
+                <span className="history-result">= {entry.result}</span>
+              </div>
+              <span className="history-time">{formatTime(entry.timestamp)}</span>
+            </button>
+          ))
+        )}
       </div>
     </div>
   );

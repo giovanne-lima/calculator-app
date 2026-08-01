@@ -33,7 +33,7 @@ export function Display({
   onSubmit,
 }: DisplayProps) {
   return (
-    <div className="display">
+    <div className="display" onClick={() => inputRef.current?.focus()}>
       <input
         ref={inputRef}
         className="expression-input"
@@ -46,7 +46,7 @@ export function Display({
             onSubmit();
           }
         }}
-        placeholder="Enter an expression…"
+
         spellCheck={false}
         autoComplete="off"
         inputMode="text"

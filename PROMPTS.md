@@ -86,7 +86,7 @@ polyfill in test-setup.ts).
 ## 6. Scientific functions (implementation phase)
 
 **Prompt:**
-> Da pra implementar log, sen, cos, tg e ln?
+> Let's implement log, sin, cos, tan and ln
 
 **Outcome:** Generalized the tokenizer's `TokSqrt` into a `TokFunc` token type
 that carries the function name, replacing the hard-coded `SqrtNode` with a

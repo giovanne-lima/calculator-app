@@ -12,7 +12,7 @@ import {
   createEntry,
 } from "../lib/history";
 import type { HistoryEntry } from "../lib/history";
-import type { CalculateResponse } from "../lib/types";
+import type { CalculateResponse, AngleMode } from "../lib/types";
 
 interface DisplayError {
   type: string;
@@ -26,6 +26,7 @@ export function Calculator() {
   const [error, setError] = useState<DisplayError | null>(null);
   const [loading, setLoading] = useState(false);
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory());
+  const [angleMode, setAngleMode] = useState<AngleMode>("deg");
   const inputRef = useRef<HTMLInputElement>(null);
   const pendingCursor = useRef<{ start: number; end: number } | null>(null);
 
@@ -63,10 +64,10 @@ export function Calculator() {
     setResult(null);
 
     // calculate() never throws — every failure is a typed response.
-    const resp: CalculateResponse = await calculate(expression);
+    const resp: CalculateResponse = await calculate(expression, angleMode);
     if (resp.ok) {
       setResult(resp.result);
-      const entry = createEntry(expression, resp.result);
+      const entry = createEntry(expression, resp.result, angleMode);
       setHistory((prev) => {
         const next = addEntry(prev, entry);
         saveHistory(next);
@@ -80,6 +81,8 @@ export function Calculator() {
 
   function handleSelectHistory(entry: HistoryEntry) {
     setExpression(entry.expression);
+    // Restore the mode used for this calculation so the result reproduces.
+    setAngleMode(entry.angleMode ?? "deg");
     setResult(null);
     setError(null);
     // Place the cursor at the end of the restored expression.
@@ -108,6 +111,10 @@ export function Calculator() {
         result={result}
         error={error}
         loading={loading}
+        angleMode={angleMode}
+        onToggleAngleMode={() =>
+          setAngleMode((m) => (m === "deg" ? "rad" : "deg"))
+        }
         inputRef={inputRef}
         onInputChange={handleInputChange}
         onSubmit={handleSubmit}

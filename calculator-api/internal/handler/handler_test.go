@@ -117,6 +117,50 @@ func TestCalculateSignAwarePower(t *testing.T) {
 	}
 }
 
+func TestCalculateRadiansMode(t *testing.T) {
+	// cos(0) is 1 in either mode, an exact anchor.
+	rec := doCalculate(t, `{"expression":"cos(0)","angleMode":"rad"}`)
+	resp := decode(t, rec)
+	if !resp.OK || *resp.Result != "1" {
+		t.Fatalf("expected \"1\", got %+v", resp)
+	}
+
+	// sin(30) is 0.5 in degrees but not in radians; a result other than "0.5"
+	// proves the mode reached the evaluator without depending on exact
+	// float formatting.
+	rec = doCalculate(t, `{"expression":"sin(30)","angleMode":"rad"}`)
+	resp = decode(t, rec)
+	if !resp.OK {
+		t.Fatalf("expected success, got %+v", resp)
+	}
+	if *resp.Result == "0.5" {
+		t.Errorf("rad sin(30) = %q, expected something other than the deg result 0.5", *resp.Result)
+	}
+}
+
+func TestCalculateAngleModeCaseInsensitive(t *testing.T) {
+	// Uppercase / whitespace is normalized; RAD is accepted.
+	rec := doCalculate(t, `{"expression":"cos(0)","angleMode":" RAD "}`)
+	resp := decode(t, rec)
+	if !resp.OK || *resp.Result != "1" {
+		t.Fatalf("expected \"1\", got %+v", resp)
+	}
+}
+
+func TestCalculateInvalidAngleMode(t *testing.T) {
+	rec := doCalculate(t, `{"expression":"1+1","angleMode":"grad"}`)
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400, got %d", rec.Code)
+	}
+	resp := decode(t, rec)
+	if resp.OK {
+		t.Fatal("expected ok=false")
+	}
+	if resp.Error.Type != "syntax" {
+		t.Errorf("expected type syntax, got %q", resp.Error.Type)
+	}
+}
+
 func TestCalculateRejectsOversizedBody(t *testing.T) {
 	// A body far exceeding maxExpressionBytes is rejected (400), not a crash.
 	huge := strings.Repeat("x", 1<<20)

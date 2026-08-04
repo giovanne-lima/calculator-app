@@ -4,6 +4,8 @@
 // {ok:false, error:{type, message, position?}} on failure. The frontend adds a
 // "network" type for connectivity failures that never reached the backend.
 
+export type AngleMode = "deg" | "rad";
+
 export type ErrorType = "syntax" | "domain" | "internal" | "network";
 
 export interface CalculateSuccess {

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"strings"
 
 	"calculator-api/internal/evaluator"
 	"calculator-api/internal/formatter"
@@ -19,6 +20,7 @@ const maxExpressionBytes = 1 << 16 // 64 KiB
 // CalculateRequest is the JSON body for POST /api/calculate.
 type CalculateRequest struct {
 	Expression string `json:"expression"`
+	AngleMode  string `json:"angleMode"`
 }
 
 // ErrorBody is the error payload returned on failure.
@@ -53,6 +55,17 @@ func Calculate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Normalize and validate the angle mode. Empty defaults to degrees so
+	// clients that omit the field (including older ones) keep working.
+	mode := evaluator.AngleMode(strings.ToLower(strings.TrimSpace(req.AngleMode)))
+	if mode == "" {
+		mode = evaluator.Degrees
+	}
+	if mode != evaluator.Degrees && mode != evaluator.Radians {
+		writeError(w, http.StatusBadRequest, "syntax", "angleMode must be 'deg' or 'rad'", nil)
+		return
+	}
+
 	node, err := parser.Parse(req.Expression)
 	if err != nil {
 		if se, ok := err.(*tokenizer.SyntaxError); ok {
@@ -64,7 +77,7 @@ func Calculate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := evaluator.Evaluate(node)
+	result, err := evaluator.Evaluate(node, mode)
 	if err != nil {
 		if _, ok := err.(*evaluator.DomainError); ok {
 			writeError(w, http.StatusUnprocessableEntity, "domain", err.Error(), nil)

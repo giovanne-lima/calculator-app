@@ -53,8 +53,14 @@ serves it together with the API on a single port.
 
 **Request**
 ```json
-{ "expression": "2 + 3 * sqrt(16) - 10%" }
+{ "expression": "2 + 3 * sqrt(16) - 10%", "angleMode": "deg" }
 ```
+
+`angleMode` is optional and controls how trigonometric arguments are
+interpreted: `"deg"` (degrees, the default) or `"rad"` (radians). It is
+case-insensitive and whitespace-trimmed. An unrecognized value is rejected
+as a syntax error (see below). Only `sin`, `cos`, and `tan` are affected;
+everything else is mode-independent.
 
 **Success** — `200`
 ```json
@@ -69,6 +75,11 @@ serves it together with the API on a single port.
 **Domain error** (mathematically invalid) — `422`
 ```json
 { "ok": false, "error": { "type": "domain", "message": "division by zero" } }
+```
+
+**Invalid angle mode** — `400`
+```json
+{ "ok": false, "error": { "type": "syntax", "message": "angleMode must be 'deg' or 'rad'" } }
 ```
 
 `position` is a char offset into the expression, enabling the frontend to
@@ -119,10 +130,10 @@ and open `calculator-api/coverage.html` (backend) or
 |---|---|
 | `internal/formatter` | 100% |
 | `internal/parser` | 93.5% |
-| `internal/handler` | 91.4% |
-| `internal/evaluator` | 86.4% |
+| `internal/handler` | 92.7% |
+| `internal/evaluator` | 86.7% |
 | `internal/tokenizer` | 75.8% |
-| **Total** | **84.8%** |
+| **Total** | **85.3%** |
 
 **Frontend** (Vitest):
 
@@ -180,12 +191,17 @@ relative; all other contexts use the pure fraction `operand/100`.
 - `sqrt(x)` — square root. Domain error if `x < 0`.
 - `log(x)` — base-10 logarithm. Domain error if `x ≤ 0`.
 - `ln(x)` — natural logarithm. Domain error if `x ≤ 0`.
-- `sin(x)` / `sen(x)` — sine (degrees).
-- `cos(x)` — cosine (degrees).
-- `tan(x)` / `tg(x)` — tangent (degrees). Domain error when undefined
-  (e.g. `tan(90)`).
+- `sin(x)` / `sen(x)` — sine.
+- `cos(x)` — cosine.
+- `tan(x)` / `tg(x)` — tangent. Domain error when undefined
+  (e.g. `tan(90)` in degrees, `tan(π/2)` in radians).
 
-Angles are in **degrees** (calculator convention — `sin(30)` = 0.5).
+Trigonometric arguments follow the active **angle mode**, toggled in the UI
+with a DEG/RAD badge in the display. The default is **degrees** (calculator
+convention — `sin(30)` = 0.5); switch to radians for `sin(π/2)` = 1. The
+mode travels with each request and is stored per history entry, so restoring
+a past calculation reproduces its result. The `sen`/`tg` Portuguese aliases
+are accepted regardless of mode.
 
 ### float64 with display-time formatting
 The evaluator runs in float64. To strip noise like `0.1 + 0.2 =

@@ -1,4 +1,4 @@
-import type { CalculateResponse } from "./types";
+import type { CalculateResponse, AngleMode } from "./types";
 
 const API_BASE = "/api";
 
@@ -8,13 +8,16 @@ const API_BASE = "/api";
 // It never throws: network failures and unparseable responses are returned as
 // error responses (type "network"), so the caller can render every failure
 // mode uniformly instead of catching at the call site.
-export async function calculate(expression: string): Promise<CalculateResponse> {
+export async function calculate(
+  expression: string,
+  angleMode: AngleMode = "deg",
+): Promise<CalculateResponse> {
   let res: Response;
   try {
     res = await fetch(`${API_BASE}/calculate`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ expression }),
+      body: JSON.stringify({ expression, angleMode }),
     });
   } catch {
     // fetch rejects only on network-level failure (server down, DNS, offline).

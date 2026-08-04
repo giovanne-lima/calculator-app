@@ -36,7 +36,12 @@ export function History({ entries, onSelect, onClear }: HistoryProps) {
             >
               <div className="history-item-main">
                 <span className="history-expr">{entry.expression}</span>
-                <span className="history-result">= {entry.result}</span>
+                <span className="history-result">
+                  = {entry.result}
+                  {entry.angleMode === "rad" && (
+                    <span className="history-mode">RAD</span>
+                  )}
+                </span>
               </div>
               <span className="history-time">{formatTime(entry.timestamp)}</span>
             </button>

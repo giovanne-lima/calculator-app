@@ -55,7 +55,21 @@ describe("calculate", () => {
       "/api/calculate",
       expect.objectContaining({
         method: "POST",
-        body: JSON.stringify({ expression: "2+3" }),
+        body: JSON.stringify({ expression: "2+3", angleMode: "deg" }),
+      }),
+    );
+  });
+
+  it("sends the angleMode when rad is requested", async () => {
+    const mock = vi.fn().mockResolvedValue({
+      json: async () => ({ ok: true, result: "1" }),
+    });
+    vi.stubGlobal("fetch", mock);
+    await calculate("cos(0)", "rad");
+    expect(mock).toHaveBeenCalledWith(
+      "/api/calculate",
+      expect.objectContaining({
+        body: JSON.stringify({ expression: "cos(0)", angleMode: "rad" }),
       }),
     );
   });

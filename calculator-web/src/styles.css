@@ -54,6 +54,7 @@ body {
 }
 
 .display {
+  position: relative;
   background: var(--display-bg);
   border-radius: 12px;
   padding: 16px;
@@ -69,6 +70,34 @@ body {
   min-width: 0;
 }
 
+.angle-mode-badge {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 1;
+  background: var(--key);
+  color: var(--muted);
+  border: 1px solid var(--key-hover);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-family: "SF Mono", "Fira Code", monospace;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.angle-mode-badge:hover {
+  background: var(--key-hover);
+  color: var(--text);
+}
+
+.angle-mode-badge:active {
+  transform: scale(0.95);
+}
+
 .expression-input {
   width: 100%;
   min-width: 0;
@@ -81,7 +110,8 @@ body {
   font-family: "SF Mono", "Fira Code", monospace;
   text-align: right;
   outline: none;
-  padding: 0;
+  /* Leave room for the DEG/RAD badge in the top-left corner. */
+  padding: 0 0 0 52px;
   overflow: hidden;
 }
 
@@ -282,6 +312,18 @@ body {
 .history-result {
   font-size: 0.85rem;
   color: var(--result);
+}
+
+.history-mode {
+  margin-left: 8px;
+  padding: 1px 5px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  border: 1px solid var(--key-hover);
+  border-radius: 4px;
+  vertical-align: middle;
 }
 
 .history-time {

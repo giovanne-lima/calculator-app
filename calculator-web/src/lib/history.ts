@@ -4,11 +4,16 @@
 // browser. Only successful calculations are recorded. The pure array logic
 // (addEntry) is separated from storage so it is trivially testable.
 
+import type { AngleMode } from "./types";
+
 export interface HistoryEntry {
   id: string;
   expression: string;
   result: string;
   timestamp: number;
+  // Optional for backward compatibility with entries saved before the toggle
+  // existed; absent is treated as degrees (the prior default).
+  angleMode?: AngleMode;
 }
 
 const STORAGE_KEY = "calculator-history";
@@ -23,11 +28,16 @@ export function addEntry(
 }
 
 // Create a history entry with a unique id and current timestamp.
-export function createEntry(expression: string, result: string): HistoryEntry {
+export function createEntry(
+  expression: string,
+  result: string,
+  angleMode: AngleMode,
+): HistoryEntry {
   return {
     id: crypto.randomUUID(),
     expression,
     result,
+    angleMode,
     timestamp: Date.now(),
   };
 }

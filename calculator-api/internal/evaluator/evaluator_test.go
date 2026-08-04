@@ -13,7 +13,26 @@ func evalStr(t *testing.T, src string) (float64, error) {
 	if err != nil {
 		return 0, err
 	}
-	return Evaluate(node)
+	return Evaluate(node, Degrees)
+}
+
+// evalStrMode parses and evaluates an expression in the given angle mode.
+func evalStrMode(t *testing.T, src string, mode AngleMode) (float64, error) {
+	t.Helper()
+	node, err := parser.Parse(src)
+	if err != nil {
+		return 0, err
+	}
+	return Evaluate(node, mode)
+}
+
+func mustEvalMode(t *testing.T, src string, mode AngleMode) float64 {
+	t.Helper()
+	v, err := evalStrMode(t, src, mode)
+	if err != nil {
+		t.Fatalf("Evaluate(%q, %s): unexpected error %v", src, mode, err)
+	}
+	return v
 }
 
 func mustEval(t *testing.T, src string) float64 {
@@ -121,6 +140,36 @@ func TestTrigFuncs(t *testing.T) {
 		if !approxEqual(got, want, 1e-9) {
 			t.Errorf("%q = %v, want %v", src, got, want)
 		}
+	}
+}
+
+func TestTrigFuncsRadians(t *testing.T) {
+	// In radians mode the argument is used directly. sin(0)=cos(π/2)=tan(0)=0
+	// anchor cases, then values that diverge from the degrees-mode results.
+	cases := map[string]float64{
+		"sin(0)":             0,
+		"cos(0)":             1,
+		"tan(0)":             0,
+		"sin(1.57079632679)": 1, // ≈ π/2
+		"cos(3.14159265359)": -1, // ≈ π
+		"tan(0.78539816339)": 1, // ≈ π/4
+	}
+	for src, want := range cases {
+		got := mustEvalMode(t, src, Radians)
+		if !approxEqual(got, want, 1e-9) {
+			t.Errorf("rad %q = %v, want %v", src, got, want)
+		}
+	}
+
+	// The same input must produce a different result across modes: sin(30)
+	// is 0.5 in degrees but ~-0.988 in radians.
+	degVal := mustEval(t, "sin(30)")
+	radVal := mustEvalMode(t, "sin(30)", Radians)
+	if approxEqual(degVal, radVal, 1e-9) {
+		t.Errorf("sin(30) should differ by mode: deg=%v rad=%v", degVal, radVal)
+	}
+	if !approxEqual(degVal, 0.5, 1e-9) {
+		t.Errorf("deg sin(30) = %v, want 0.5", degVal)
 	}
 }
 

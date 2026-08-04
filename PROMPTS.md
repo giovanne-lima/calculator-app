@@ -101,6 +101,25 @@ new functions.
 
 ---
 
+**Prompt:**
+> Let's add a DEG/RAD toggle for the trigonometric functions
+
+**Outcome:** The evaluator's `Evaluate` function gained an `AngleMode`
+parameter (`Degrees` / `Radians`) — threaded as a parameter, not package
+state, so the evaluator stays pure and stateless. A `toRadians` helper
+converts only in degrees mode; radians pass through unchanged. The tan domain
+check (`> 1e15`) is mode-agnostic and unchanged. The HTTP request gained an
+optional `angleMode` field (empty defaults to `"deg"` for backward
+compatibility; case-insensitive; invalid values rejected with 400). The
+frontend holds the mode in React state, toggled via a DEG/RAD badge in the
+display corner (no grid restructure). History entries persist the mode per
+calculation, so restoring a past entry reproduces its result (`sin(30)` = 0.5
+in degrees, ~-0.988 in radians); legacy entries without a mode are treated as
+degrees. Added backend tests (radian trig, case-insensitivity, invalid mode)
+and frontend tests (mode in request body, history persistence, legacy load).
+
+---
+
 ## How AI was used
 
 - **Architecture & design:** The grill session produced the specification.

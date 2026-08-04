@@ -144,8 +144,9 @@ func TestTrigFuncs(t *testing.T) {
 }
 
 func TestTrigFuncsRadians(t *testing.T) {
-	// In radians mode the argument is used directly. sin(0)=cos(π/2)=tan(0)=0
-	// anchor cases, then values that diverge from the degrees-mode results.
+	// In radians mode the argument is used directly. Trivial anchors first
+	// (sin(0)=0, cos(0)=1, tan(0)=0), then values that diverge from the
+	// degrees-mode results.
 	cases := map[string]float64{
 		"sin(0)":             0,
 		"cos(0)":             1,
